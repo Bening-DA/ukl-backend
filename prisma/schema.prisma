@@ -1,0 +1,67 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+ url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String   @db.VarChar(30)
+  email     String   @unique @db.VarChar(50)
+  password  String   @db.VarChar(255)
+  role      Role     @default(kasir)
+  createdAt DateTime @default(now()) @map("createdAt")
+  updatedAt DateTime @updatedAt @map("updatedAt")
+
+  @@map("user")
+}
+
+enum Role {
+  admin
+  kasir
+}
+
+model Coffee {
+  id        Int      @id @default(autoincrement())
+  name      String   @db.VarChar(191)
+  size      String   @db.VarChar(191)
+  price     Float
+  image     String   @db.VarChar(191)
+  createdAt DateTime @default(now()) @map("createdAt")
+  updatedAt DateTime @updatedAt @map("updatedAt")
+
+  orderDetails OrderDetail[]
+
+  @@map("coffee")
+}
+
+model OrderList {
+  id            Int           @id @default(autoincrement())
+  customerName  String        @map("customer_name") @db.VarChar(191)
+  orderType     String        @map("order_type") @db.VarChar(191)
+  orderDate     String        @map("order_date") @db.VarChar(191)
+  createdAt     DateTime      @default(now()) @map("createdAt")
+  updatedAt     DateTime      @updatedAt @map("updatedAt")
+
+  orderDetails  OrderDetail[]
+
+  @@map("order_list")
+}
+
+model OrderDetail {
+  id        Int      @id @default(autoincrement())
+  orderId   Int      @map("order_id")
+  coffeeId  Int      @map("coffee_id")
+  quantity  Int
+  price     Float
+  createdAt DateTime @default(now()) @map("createdAt")
+  updatedAt DateTime @updatedAt @map("updatedAt")
+
+  order     OrderList @relation(fields: [orderId], references: [id])
+  coffee    Coffee    @relation(fields: [coffeeId], references: [id])
+
+  @@map("order_detail")
+}
